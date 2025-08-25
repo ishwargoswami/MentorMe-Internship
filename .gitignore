@@ -1,0 +1,242 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Production builds
+/client/build
+/client/dist
+/server/dist
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+config.env
+
+# Logs
+logs
+*.log
+/server/logs/
+log-*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+*.lcov
+
+# nyc test coverage
+.nyc_output
+
+# node-waf configuration
+.lock-wscript
+
+# Compiled binary addons
+build/Release
+
+# Dependency directories
+jspm_packages/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# parcel-bundler cache
+.cache
+.parcel-cache
+
+# next.js build output
+.next
+
+# nuxt.js build output
+.nuxt
+
+# vuepress build output
+.vuepress/dist
+
+# Serverless directories
+.serverless/
+
+# FuseBox cache
+.fusebox/
+
+# DynamoDB Local files
+.dynamodb/
+
+# TernJS port file
+.tern-port
+
+# Stores VSCode versions used for testing VSCode extensions
+.vscode-test
+
+# VS Code settings
+.vscode/
+
+# JetBrains IDEs
+.idea/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+tmp/
+
+# Editor files
+*.swp
+*.swo
+*~
+
+# Package files
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip
+
+# Database files
+*.sqlite
+*.db
+
+# Media files (if not needed)
+*.mov
+*.mp4
+*.avi
+*.wmv
+*.flv
+
+# Large files
+*.psd
+*.ai
+
+# Upload directories
+/server/uploads/
+uploads/
+
+# Certificate files
+*.pem
+*.key
+*.crt
+*.csr
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Test files
+/test/
+/__tests__/
+*.test.js
+*.spec.js
+
+# Documentation build
+/docs/build/
+
+# Static files (if generated)
+/client/public/static/
+
+# Cache directories
+.cache/
+.webpack/
+
+# Bundle analyzer reports
+bundle-report.html
+
+# ESLint
+.eslintcache
+
+# Prettier
+.prettierignore
+
+# Storybook
+storybook-static/
+
+# Local development
+.local
+
+# Docker
+Dockerfile.dev
+docker-compose.override.yml
+
+# Kubernetes
+*.yaml.bak
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# IDE specific files
+*.sublime-*
+*.code-workspace
+
+# OS generated files
+Icon?
+.Spotlight-V100
+.Trashes
+
+# Network folders
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Project specific exclusions
+/client/src/setupTests.js
+/client/src/reportWebVitals.js
+/client/src/App.test.js
+*.orig
+
+# Ignore package-lock.json conflicts (optional - remove if you want to track it)
+# package-lock.json
+
+# Ignore yarn.lock conflicts (optional - remove if you want to track it)
+# yarn.lock
