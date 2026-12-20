@@ -10,6 +10,7 @@ const createOrUpdateProfile = catchAsync(async (req, res, next) => {
 
     // Check if profile already exists
     let profile = await Userprofile.findOne({ userId });
+    const isNewProfile = !profile;
 
     if (profile) {
         // Update existing profile
@@ -31,9 +32,9 @@ const createOrUpdateProfile = catchAsync(async (req, res, next) => {
         await User.findByIdAndUpdate(userId, { profileCompleted: true });
     }
 
-    res.status(profile.isNew ? 201 : 200).json({
+    res.status(isNewProfile ? 201 : 200).json({
         status: 'success',
-        message: profile.isNew ? 'Profile created successfully' : 'Profile updated successfully',
+        message: isNewProfile ? 'Profile created successfully' : 'Profile updated successfully',
         data: {
             profile: {
                 ...profile.toObject(),

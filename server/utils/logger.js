@@ -15,38 +15,40 @@ const logFormat = winston.format.combine(
 const logsDir = path.join(__dirname, '../logs');
 
 // Configure Winston logger
-const logger = winston.createLogger({
-  level: process.env.LOG_LEVEL || 'info',
-  format: logFormat,
-  defaultMeta: { service: 'mentorme-api' },
-  transports: [
-    // Write all logs with level 'error' and below to 'error.log'
+const transports = [];
+
+// File transports only when NOT running in serverless environments (read-only filesystem)
+if (!process.env.VERCEL) {
+  transports.push(
     new winston.transports.File({
       filename: path.join(logsDir, 'error.log'),
       level: 'error',
       maxsize: 5242880, // 5MB
       maxFiles: 5,
     }),
-    
-    // Write all logs with level 'info' and below to 'combined.log'
     new winston.transports.File({
       filename: path.join(logsDir, 'combined.log'),
       maxsize: 5242880, // 5MB
       maxFiles: 5,
     }),
-
-    // Write all logs with level 'warn' and below to 'app.log'
     new winston.transports.File({
       filename: path.join(logsDir, 'app.log'),
       level: 'warn',
       maxsize: 5242880, // 5MB
       maxFiles: 3,
     })
-  ],
+  );
+}
+
+const logger = winston.createLogger({
+  level: process.env.LOG_LEVEL || 'info',
+  format: logFormat,
+  defaultMeta: { service: 'mentorme-api' },
+  transports,
 });
 
-// If we're not in production, log to the console as well
-if (process.env.NODE_ENV !== 'production') {
+// Always log to console in development or on Vercel serverless runtime
+if (process.env.NODE_ENV !== 'production' || process.env.VERCEL) {
   logger.add(new winston.transports.Console({
     format: winston.format.combine(
       winston.format.colorize(),

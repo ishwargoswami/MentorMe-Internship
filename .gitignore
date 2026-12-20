@@ -240,3 +240,5 @@ Temporary Items
 
 # Ignore yarn.lock conflicts (optional - remove if you want to track it)
 # yarn.lock
+.vercel
+.env*

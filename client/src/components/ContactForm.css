@@ -4,12 +4,9 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-body {
-  background: #ffff;
-  font-size: 12px;
-}
-
-body, button, input {
+.background,
+.background button,
+.background input {
   font-family: 'Montserrat', sans-serif;
   font-weight: 700;
   letter-spacing: 1.4px;

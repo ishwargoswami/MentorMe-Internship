@@ -114,6 +114,11 @@ const getBookingById = catchAsync(async (req, res, next) => {
 // Update booking status
 const updateBookingStatus = catchAsync(async (req, res, next) => {
     const { status } = req.body;
+    const allowedStatuses = ['pending', 'confirmed', 'cancelled', 'completed', 'no-show', 'rescheduled'];
+    if (!status || !allowedStatuses.includes(status)) {
+        throw new AppError(`Invalid status. Allowed values: ${allowedStatuses.join(', ')}`, 400);
+    }
+
     const booking = await Booking.findById(req.params.id);
 
     if (!booking) {
@@ -122,7 +127,7 @@ const updateBookingStatus = catchAsync(async (req, res, next) => {
 
     // Check authorization
     const userId = req.user._id.toString();
-    if (booking.mentor._id.toString() !== userId && req.user.role !== 'admin') {
+    if (booking.mentor.toString() !== userId && req.user.role !== 'admin') {
         throw new AuthorizationError('Only the mentor can update booking status');
     }
 
@@ -153,6 +158,14 @@ const cancelBooking = catchAsync(async (req, res, next) => {
         throw new NotFoundError('Booking not found');
     }
 
+    // Check authorization: only mentee, mentor, or admin can cancel
+    const userId = req.user._id.toString();
+    const menteeId = booking.mentee.toString();
+    const mentorId = booking.mentor.toString();
+    if (menteeId !== userId && mentorId !== userId && req.user.role !== 'admin') {
+        throw new AuthorizationError('You are not authorized to cancel this booking');
+    }
+
     // Check if booking can be cancelled
     if (!booking.canBeCancelled()) {
         throw new AppError('Booking cannot be cancelled at this time', 400);
@@ -174,9 +187,7 @@ const cancelBooking = catchAsync(async (req, res, next) => {
     await booking.save();
 
     // Create notifications
-    const recipientId = booking.mentee._id.toString() === req.user._id.toString() 
-        ? booking.mentor._id 
-        : booking.mentee._id;
+    const recipientId = menteeId === userId ? booking.mentor : booking.mentee;
 
     await Notification.createBookingNotification(
         'booking_cancelled',
@@ -203,6 +214,14 @@ const rescheduleBooking = catchAsync(async (req, res, next) => {
         throw new NotFoundError('Booking not found');
     }
 
+    // Check authorization: only mentee, mentor, or admin can reschedule
+    const userId = req.user._id.toString();
+    const menteeId = booking.mentee.toString();
+    const mentorId = booking.mentor.toString();
+    if (menteeId !== userId && mentorId !== userId && req.user.role !== 'admin') {
+        throw new AuthorizationError('You are not authorized to reschedule this booking');
+    }
+
     // Check if booking can be rescheduled
     if (!booking.canBeRescheduled()) {
         throw new AppError('Booking cannot be rescheduled', 400);
@@ -226,9 +245,7 @@ const rescheduleBooking = catchAsync(async (req, res, next) => {
     await booking.save();
 
     // Create notification
-    const recipientId = booking.mentee._id.toString() === req.user._id.toString() 
-        ? booking.mentor._id 
-        : booking.mentee._id;
+    const recipientId = menteeId === userId ? booking.mentor : booking.mentee;
 
     await Notification.createBookingNotification(
         'booking_rescheduled',

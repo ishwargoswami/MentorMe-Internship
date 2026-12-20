@@ -12,14 +12,36 @@ const SignUp = () => {
   const [password, setPassword] = useState("");
   const [isMentor, setIsMentor] = useState(true);
   const [conPassword, setConPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [work, setWork] = useState("");
   const [redirect, setRedirect] = useState(false);
   const navigate = useNavigate();
+
+  const validatePassword = (password) => {
+    const minLength = password.length >= 8;
+    const hasLower = /[a-z]/.test(password);
+    const hasUpper = /[A-Z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    const hasSpecial = /[!@#$%^&*]/.test(password);
+    
+    return minLength && hasLower && hasUpper && hasNumber && hasSpecial;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (password !== conPassword) {
-      toast.warning("Password not matched")
+      toast.warning("Passwords do not match");
+      return;
+    }
+
+    if (!validatePassword(password)) {
+      toast.warning("Password must be at least 8 characters long and contain uppercase, lowercase, number, and special character (!@#$%^&*)");
+      return;
+    }
+
+    if (!phone) {
+      toast.warning("Phone number is required");
       return;
     }
 
@@ -29,16 +51,33 @@ const SignUp = () => {
         username,
         password,
         conPassword,
+        phone,
+        work: work || '', // Optional field
+        role: isMentor ? 'mentor' : 'mentee'
       });
 
-      if (response.data.message === "User registered successfully") {
+      if (response.data.status === "success" && response.data.message.includes("User registered successfully")) {
         toast.success("Registered Successfully! Please Login Now!");
         setTimeout(()=>{navigate("/login")},2000);
         setRedirect(true);
       }
     } catch (error) {
       console.log(error);
-      toast.warning("Registration Failed! Try Again Later.");
+      
+      // Show specific error message if available
+      if (error.response && error.response.data) {
+        if (error.response.data.details) {
+          // Show validation errors
+          const errorMessages = error.response.data.details.map(detail => detail.message).join(', ');
+          toast.error(errorMessages);
+        } else if (error.response.data.message) {
+          toast.error(error.response.data.message);
+        } else {
+          toast.error("Registration Failed! Try Again Later.");
+        }
+      } else {
+        toast.error("Registration Failed! Please check your connection and try again.");
+      }
     }
   }
 
@@ -92,6 +131,25 @@ const SignUp = () => {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
+            />
+          </div>
+          <div className="form-group">
+            <input
+              type="tel"
+              id="phone"
+              placeholder="Phone Number"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <input
+              type="text"
+              id="work"
+              placeholder="Work/Profession (Optional)"
+              value={work}
+              onChange={(e) => setWork(e.target.value)}
             />
           </div>
           <div className="form-group">

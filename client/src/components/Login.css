@@ -86,9 +86,10 @@
     margin-bottom: 20px;
   }
   
-  input[type='email'],
-  input[type='password'] {
-    width: 569.067px; /* Reverted back to original width */
+  .login-container input[type='email'],
+  .login-container input[type='password'] {
+    width: 100%;
+    max-width: 569px;
     height: 50px;
     padding: 10px;
     border-radius: 10px;
@@ -96,7 +97,7 @@
     margin-top: 30px;
   }
   
-  button {
+  .login-container button {
     padding: 10px 20px;
     background-color: #041A26;
     color: #fff;
@@ -106,7 +107,7 @@
     margin-top: 40px; /* Adjust margin from the password input */
   }
   
-  button:hover {
+  .login-container button:hover {
     background-color: #ffffff;
     border: 1px  solid #041a26;
     color: #041a26;
