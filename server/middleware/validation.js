@@ -3,9 +3,9 @@ const Joi = require('joi');
 // Validation schemas
 const schemas = {
   register: Joi.object({
-    username: Joi.string().alphanum().min(3).max(30).required()
+    username: Joi.string().pattern(/^[a-zA-Z0-9_]+$/).min(3).max(30).required()
       .messages({
-        'string.alphanum': 'Username must only contain alphanumeric characters',
+        'string.pattern.base': 'Username can only contain letters, numbers, and underscores',
         'string.min': 'Username must be at least 3 characters long',
         'string.max': 'Username must not exceed 30 characters',
         'any.required': 'Username is required'
@@ -27,11 +27,13 @@ const schemas = {
         'any.only': 'Passwords do not match',
         'any.required': 'Password confirmation is required'
       }),
-    phone: Joi.string().pattern(/^[+]?[1-9][\d\s\-\(\)]{7,15}$/).optional()
+    phone: Joi.string().pattern(/^[+]?[1-9][\d\s\-\(\)]{7,15}$/).required()
       .messages({
-        'string.pattern.base': 'Please provide a valid phone number'
+        'string.pattern.base': 'Please provide a valid phone number',
+        'any.required': 'Phone number is required'
       }),
-    work: Joi.string().max(100).optional()
+    work: Joi.string().max(100).optional(),
+    role: Joi.string().valid('mentee', 'mentor').default('mentee')
   }),
 
   login: Joi.object({
@@ -182,6 +184,9 @@ const validate = (schema) => {
 const validateObjectId = (paramName) => {
   return (req, res, next) => {
     const id = req.params[paramName];
+    if (id === undefined) {
+      return next();
+    }
     if (!id.match(/^[0-9a-fA-F]{24}$/)) {
       return res.status(400).json({
         error: `Invalid ${paramName}`,

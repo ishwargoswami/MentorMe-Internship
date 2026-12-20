@@ -252,8 +252,8 @@
 }
 
 /* .regFormInput label.uploadBtn:hover {
-  /* Add hover styles if needed */
-/* } */ */
+  Add hover styles if needed
+} */
 
 .regFormInput input[type="file"]:focus + label.uploadBtn {
   outline: none;

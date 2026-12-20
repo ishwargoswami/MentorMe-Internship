@@ -58,7 +58,7 @@
   justify-content: flex-start;
 }
 
-a {
+.responsive-container-block a {
   text-decoration: none;
   cursor: pointer;
   background-color: white;
@@ -67,7 +67,7 @@ a {
   color: rgb(102, 102, 102);
 }
 
-a:hover {
+.responsive-container-block a:hover {
   background-color:  #041A26;
   color: white;
   border: none;

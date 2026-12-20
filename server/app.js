@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 const http = require('http');
 const socketIo = require('socket.io');
 
-// Load environment variables
+// Load environment variables (local config.env is optional on Vercel)
 dotenv.config({ path: './config.env' });
 
 // Import utilities and middleware
@@ -43,11 +43,17 @@ const corsOptions = {
       'http://localhost:3000',
       'http://127.0.0.1:3000'
     ];
-    
-    // Allow requests with no origin (mobile apps, Postman, etc.)
+    if (process.env.VERCEL_URL) {
+      allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
+    }
+    if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+      allowedOrigins.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+    }
+
+    // Allow requests with no origin (same-origin, mobile apps, Postman, etc.)
     if (!origin) return callback(null, true);
-    
-    if (allowedOrigins.indexOf(origin) !== -1) {
+
+    if (allowedOrigins.indexOf(origin) !== -1 || origin.endsWith('.vercel.app')) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));
@@ -182,45 +188,47 @@ app.all('*', notFound);
 // Global error handling middleware
 app.use(globalErrorHandler);
 
-// Start server
+// Start server only when running directly (not as a Vercel serverless function)
 const PORT = process.env.PORT || 5000;
 
-server.listen(PORT, () => {
-  appLogger.startup(PORT, process.env.NODE_ENV);
-});
+if (!process.env.VERCEL) {
+  server.listen(PORT, () => {
+    appLogger.startup(PORT, process.env.NODE_ENV);
+  });
 
-// Graceful shutdown
-process.on('SIGTERM', () => {
-  appLogger.shutdown('SIGTERM');
-  server.close(() => {
-    mongoose.connection.close(false, () => {
-      process.exit(0);
+  // Graceful shutdown
+  process.on('SIGTERM', () => {
+    appLogger.shutdown('SIGTERM');
+    server.close(() => {
+      mongoose.connection.close(false, () => {
+        process.exit(0);
+      });
     });
   });
-});
 
-process.on('SIGINT', () => {
-  appLogger.shutdown('SIGINT');
-  server.close(() => {
-    mongoose.connection.close(false, () => {
-      process.exit(0);
+  process.on('SIGINT', () => {
+    appLogger.shutdown('SIGINT');
+    server.close(() => {
+      mongoose.connection.close(false, () => {
+        process.exit(0);
+      });
     });
   });
-});
 
-// Handle unhandled promise rejections
-process.on('unhandledRejection', (err, promise) => {
-  appLogger.error(err, { context: 'unhandledRejection' });
-  server.close(() => {
+  // Handle unhandled promise rejections
+  process.on('unhandledRejection', (err, promise) => {
+    appLogger.error(err, { context: 'unhandledRejection' });
+    server.close(() => {
+      process.exit(1);
+    });
+  });
+
+  // Handle uncaught exceptions
+  process.on('uncaughtException', (err) => {
+    appLogger.error(err, { context: 'uncaughtException' });
     process.exit(1);
   });
-});
-
-// Handle uncaught exceptions
-process.on('uncaughtException', (err) => {
-  appLogger.error(err, { context: 'uncaughtException' });
-  process.exit(1);
-});
+}
 
 module.exports = app;
 
